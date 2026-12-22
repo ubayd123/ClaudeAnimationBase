@@ -13,6 +13,8 @@ const SCENTS = {
   mint:     { body: '#93D8C2', dk: '#5DB39C', lt: '#C9F0E2', cap: '#2F8F86', leaf: '#6FB04F' },
   lavender: { body: '#C9B6EA', dk: '#9C84CB', lt: '#E8DDF9', cap: '#7657AE', leaf: '#8E6CC9' },
   citrus:   { body: '#FFD678', dk: '#EDAA3E', lt: '#FFEDBE', cap: '#EC8038', leaf: '#6FA84A' },
+  energy:   { body: '#F6B27A', dk: '#C9661F', lt: '#FFE0C2', cap: '#D9742A', leaf: '#E58A3C' },
+  calm:     { body: '#C79BEA', dk: '#6A2BA0', lt: '#EBD9FA', cap: '#8E2DC4', leaf: '#A45FD6' },
   rose:     { body: '#F7B6C2', dk: '#DF8098', lt: '#FDDDE2', cap: '#C64F70', leaf: '#EE7F99' }
 };
 
@@ -41,16 +43,16 @@ function inhalerCap(x, y, s, rot, scent, sw) {
 }
 
 // Two-bone arm: elbow and reachable hand for shoulder S, target H.
-function armIK(S, H, s, a = 3.25, b = 3.15) {
+function armIK(S, H, s, a = 3.25, b = 3.15, yw = .7) {
   let dx = H[0] - S[0], dy = H[1] - S[1], d = Math.hypot(dx, dy) || .01; const m = Math.min(d, a + b - .05), k = m / d; dx *= k; dy *= k;
   const q = (a * a - b * b + m * m) / (2 * m), h = Math.sqrt(Math.max(0, a * a - q * q)), ux = dx / m, uy = dy / m;
-  const c = [1, -1].map(g => [S[0] + ux * q - uy * h * g, S[1] + uy * q + ux * h * g]).sort((p, r) => (s * r[0] + r[1] * .7) - (s * p[0] + p[1] * .7));
+  const c = [1, -1].map(g => [S[0] + ux * q - uy * h * g, S[1] + uy * q + ux * h * g]).sort((p, r) => (s * r[0] + r[1] * yw) - (s * p[0] + p[1] * yw));
   return { e: c[0], h: [S[0] + dx, S[1] + dy] };
 }
 
 // Hands, drawn pointing up from the wrist at the origin; s mirrors the thumb (thumb toward the body's centre).
-function junoHand(u, pose, s, sw) {
-  const M = pts => pts.map(([a, b]) => [-a * s * u, b * u]), o = { wash: JUNO.skin, sw: sw * .8, curv: .25 }, ln = p => inkLine(M(p), sw * .5, JUNO.skinDk, 'ink', .4);
+function junoHand(u, pose, s, sw, skin = JUNO.skin, skinDk = JUNO.skinDk) {
+  const M = pts => pts.map(([a, b]) => [-a * s * u, b * u]), o = { wash: skin, sw: sw * .8, curv: .25 }, ln = p => inkLine(M(p), sw * .5, skinDk, 'ink', .4);
   if (pose === 'open') paint(M([[-.36, .15], [-.55, -.6], [-1.02, -1.25], [-.86, -1.48], [-.48, -1.05], [-.55, -1.85], [-.27, -1.92], [-.13, -1.16], [.02, -2.04], [.3, -2], [.26, -1.12], [.56, -1.74], [.8, -1.6], [.6, -.8], [1.02, -.92], [1.16, -.68], [.62, -.22], [.36, .15]]), { ...o, curv: .12 });
   else if (pose === 'fist') { paint(M([[-.36, .15], [-.68, -.35], [-.66, -1], [-.3, -1.24], [.32, -1.22], [.7, -.95], [.7, -.35], [.36, .15]]), o); [-.95, -.68, -.42].forEach(y => ln([[-.6, y], [.12, y + .03]])); }
   else if (pose === 'thumb') { paint(M([[-.36, .15], [-.72, -.3], [-.72, -1], [-.1, -1.12], [.02, -1.95], [.34, -2.02], [.5, -1.7], [.48, -1.05], [.66, -.6], [.36, .15]]), o); [-.86, -.6, -.35].forEach(y => ln([[-.66, y], [-.05, y + .02]])); }
